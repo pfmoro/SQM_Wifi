@@ -90,7 +90,7 @@ static String getJSON()
         buffer,
         sizeof(buffer),
         "{"
-        "\"timestamp\":%lu,"
+        "\"timestamp\":%s,"
         "\"valid\":%s,"
         "\"mode\":\"%s\","
         "\"lux\":%.4f,"
