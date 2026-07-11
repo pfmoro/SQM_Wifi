@@ -1,0 +1,20 @@
+# Arduino / PlatformIO
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+
+# VS Code
+.vscode/
+
+# Credenciais
+config.h
+
+# Temporários
+*.tmp
+*.bak
+
+# Sistema
+.DS_Store
+Thumbs.db

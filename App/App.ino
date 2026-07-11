@@ -1,0 +1,60 @@
+#include <Wire.h>
+#include <ESP8266WiFi.h>
+#include "time_utils.h"
+
+#include "config.h"
+#include "parameters.h"
+#include "light_sensor.h"
+#include "photometer.h"
+#include "thingspeak_client.h"
+#include "time_utils.h"
+#include "web.h"
+#include "wifi.h"
+#include "logger.h"
+
+static PhotometerReading currentReading;
+
+// ===== TIMERS =====
+unsigned long tSensores = 0;
+unsigned long tEnvio = 0;
+
+void setup() {
+  // put your setup code here, to run once:
+  initLogger();
+  Serial.println("Iniciando SQM Web");
+  initWiFi();
+  // I2C
+  Wire.begin(I2C_SDA, I2C_SCL);
+
+  initTime();
+
+  initPhotometer();
+
+  initWeb();
+
+
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+unsigned long now = millis();
+
+ if (now - tSensores > SENSOR_INTERVAL) {
+  tSensores = now;
+  currentReading = readPhotometer();
+  setWebReading(currentReading);
+  logReading(currentReading);
+
+ }
+
+
+  if (now - tEnvio > THINGSPEAK_INTERVAL) {
+    tEnvio = now;
+    if (currentReading.valid)
+        {
+    sendToThingSpeak(currentReading);
+        }
+  }
+  
+handleWeb();
+}

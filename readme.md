@@ -1,0 +1,449 @@
+# 🌌 SQM WiFi - Fotômetro de Céu Noturno com ESP8266
+
+Projeto de fotometria de baixo custo para monitoramento de brilho do céu noturno utilizando sensor digital de luminosidade **TSL2591** conectado a um microcontrolador **ESP8266**.
+
+O sistema realiza:
+
+* leitura fotométrica do ambiente;
+* cálculo estimado de brilho superficial do céu em **MPSAS (Magnitudes per Square Arcsecond)**;
+* ajuste automático de ganho e tempo de integração do sensor;
+* disponibilização das leituras via servidor web em formato JSON;
+* envio periódico dos dados para a plataforma ThingSpeak;
+* sincronização temporal via NTP;
+* diagnóstico do sistema via logging serial.
+
+---
+
+# 🌌 Motivação
+
+A qualidade do céu noturno é diretamente afetada pela iluminação artificial urbana.
+
+A poluição luminosa reduz:
+
+* número de estrelas visíveis;
+* contraste de objetos astronômicos;
+* visibilidade da Via Láctea;
+* capacidade de observação de objetos de céu profundo.
+
+Medir o brilho do céu permite transformar uma percepção visual ("céu claro" ou "céu escuro") em uma grandeza quantitativa.
+
+O projeto busca criar uma alternativa de baixo custo aos fotômetros comerciais, utilizando sensores disponíveis no mercado e uma arquitetura aberta.
+
+---
+
+# 🔭 Medição astronômica
+
+O parâmetro principal utilizado é:
+
+## MPSAS - Magnitudes per Square Arcsecond
+
+O MPSAS representa o brilho aparente do céu por unidade angular.
+
+Valores típicos:
+
+| Ambiente                    | MPSAS aproximado |
+| --------------------------- | ---------------: |
+| Centro urbano               |          16 - 18 |
+| Área suburbana              |          18 - 20 |
+| Céu rural escuro            |          21 - 22 |
+| Céu excepcionalmente escuro |              >22 |
+
+Quanto maior o valor de MPSAS, mais escuro o céu.
+
+A conversão realizada pelo projeto utiliza os valores brutos do sensor TSL2591 e uma calibração obtida experimentalmente com referência astronômica.
+
+---
+
+# ☀️ Controle de exposição
+
+O TSL2591 possui:
+
+* ganho configurável;
+* tempo de integração configurável.
+
+O projeto utiliza dois comportamentos distintos:
+
+## Modo diurno
+
+Durante períodos de alta luminosidade:
+
+* o sensor opera de forma mais livre;
+* reduz ganho e integração quando ocorre saturação;
+* aumenta levemente a exposição quando necessário.
+
+Objetivo:
+
+* evitar estouro da leitura;
+* manter resposta rápida.
+
+---
+
+## Modo noturno
+
+Durante o período astronômico:
+
+* busca manter a leitura dentro de uma faixa ideal;
+* aumenta progressivamente:
+
+  * tempo de integração;
+  * ganho;
+
+quando o sinal está abaixo do esperado.
+
+Caso ocorra saturação:
+
+* reduz ganho;
+* reduz integração.
+
+Objetivo:
+
+* maximizar sensibilidade;
+* obter maior estabilidade para cálculo de MPSAS.
+
+---
+
+# 🧠 Arquitetura do sistema
+
+O firmware foi desenvolvido com separação modular.
+
+```
+App.ino
+ |
+ +-- wifi
+ |
+ +-- time_utils
+ |
+ +-- photometer
+ |
+ +-- thingspeak_client
+ |
+ +-- web
+ |
+ +-- logger
+ |
+ +-- light_sensor
+```
+
+Cada módulo possui uma responsabilidade específica.
+
+---
+
+# 🔌 Hardware
+
+## Controlador
+
+### ESP8266 NodeMCU
+
+Responsável por:
+
+* aquisição do sensor;
+* processamento;
+* conexão WiFi;
+* disponibilização dos dados.
+
+---
+
+# 📡 Sensor fotométrico
+
+## TSL2591
+
+Sensor digital de luminosidade de alta sensibilidade.
+
+Características utilizadas:
+
+* dois canais:
+
+  * Full Spectrum
+  * Infravermelho (IR)
+
+* ajuste de:
+
+  * ganho;
+  * tempo de integração.
+
+Comunicação:
+
+* I2C
+
+---
+
+# 🔌 Pinagem
+
+## I2C
+
+| Função | ESP8266 |
+| ------ | ------- |
+| SDA    | D2      |
+| SCL    | D1      |
+| VCC    | 3.3V    |
+| GND    | GND     |
+
+Endereço padrão:
+
+```
+TSL2591: 0x29
+```
+
+---
+
+# 📁 Estrutura do firmware
+
+```
+App
+|
+├── App.ino
+|
+├── photometer.cpp
+├── photometer.h
+|
+├── light_sensor.cpp
+├── light_sensor.h
+|
+├── thingspeak_client.cpp
+├── thingspeak_client.h
+|
+├── web.cpp
+├── web.h
+|
+├── wifi.cpp
+├── wifi.h
+|
+├── time_utils.cpp
+├── time_utils.h
+|
+├── logger.cpp
+├── logger.h
+|
+├── config.h
+└── parameters.h
+```
+
+---
+
+# 📄 Descrição dos arquivos
+
+## App.ino
+
+Responsável pela orquestração geral.
+
+Executa:
+
+* inicialização dos módulos;
+* controle dos ciclos de leitura;
+* atualização web;
+* envio ThingSpeak.
+
+Não contém lógica específica de sensores.
+
+---
+
+# 🔭 photometer.cpp / photometer.h
+
+Módulo principal do sensor TSL2591.
+
+Responsável por:
+
+* inicialização do sensor;
+* aquisição das leituras;
+* controle automático de exposição;
+* gerenciamento dos modos:
+
+```
+Day
+Night
+```
+
+Também fornece:
+
+* lux;
+* MPSAS;
+* valores RAW;
+* ganho utilizado;
+* integração utilizada.
+
+---
+
+# 📐 light_sensor.cpp / light_sensor.h
+
+Responsável pelos cálculos fotométricos.
+
+Inclui:
+
+* calibração;
+* conversão RAW → MPSAS;
+* parâmetros matemáticos do sensor.
+
+---
+
+# 🌐 web.cpp / web.h
+
+Servidor HTTP embarcado.
+
+Disponibiliza:
+
+```
+/
+```
+
+Página simples de status.
+
+```
+/data
+```
+
+API JSON contendo a leitura atual.
+
+Exemplo:
+
+```json
+{
+ "timestamp":"2026-07-11 22:00:00",
+ "lux":0.0021,
+ "mpsas":20.8,
+ "full":4210,
+ "ir":230,
+ "gain":"MAX",
+ "integration":"600ms"
+}
+```
+
+---
+
+# ☁️ thingspeak_client.cpp / thingspeak_client.h
+
+Responsável pelo envio remoto.
+
+Dados enviados:
+
+* lux;
+* MPSAS.
+
+O horário da medição é controlado pela própria plataforma ThingSpeak.
+
+---
+
+# 📡 wifi.cpp / wifi.h
+
+Gerencia a conexão WiFi.
+
+Responsável por:
+
+* conexão inicial;
+* consulta do estado;
+* obtenção do IP.
+
+---
+
+# ⏱️ time_utils.cpp / time_utils.h
+
+Gerencia sincronização temporal.
+
+Utiliza:
+
+* NTP;
+* fuso horário local.
+
+Fornece:
+
+* timestamp das leituras;
+* datas formatadas.
+
+---
+
+# 📝 logger.cpp / logger.h
+
+Sistema de diagnóstico.
+
+Apresenta:
+
+* leituras fotométricas;
+* estado WiFi;
+* IP;
+* RSSI;
+* memória livre;
+* parâmetros atuais do sensor.
+
+Exemplo:
+
+```
+Timestamp : 2026-07-11 22:15:00
+
+Lux       : 0.0020
+MPSAS     : 20.82
+
+Gain      : MAX
+Integration : 600ms
+
+IP        : 192.168.1.20
+RSSI      : -55 dBm
+
+Heap      : 42120 bytes
+```
+
+---
+
+# ⚙️ Configuração
+
+## config.h
+
+Contém:
+
+* SSID;
+* senha WiFi;
+* chave ThingSpeak.
+
+## parameters.h
+
+Contém:
+
+* intervalos de leitura;
+* parâmetros operacionais.
+
+---
+
+# 🚀 Próximos passos
+
+* calibração utilizando SQM comercial;
+* melhoria do algoritmo de exposição noturna;
+* armazenamento histórico;
+* OTA;
+* dashboard web;
+* comparação com bases astronômicas públicas;
+* estudo de deriva térmica do sensor.
+
+---
+
+# 🧭 Filosofia do projeto
+
+* baixo custo;
+* hardware aberto;
+* software modular;
+* aplicação científica e educacional;
+* possibilidade de expansão.
+
+---
+
+# 📌 Status
+
+✔ Sensor TSL2591 integrado
+✔ Controle automático de exposição
+✔ Cálculo MPSAS inicial
+✔ API JSON
+✔ ThingSpeak
+✔ NTP
+✔ Logging serial
+✔ Arquitetura modular
+
+---
+
+# 🧭 Versão
+
+v0.1 - integração inicial TSL2591
+
+v0.2 - arquitetura modular
+
+v0.3 - controle automático Day/Night
+
+v0.4 - integração Web + ThingSpeak + NTP
+
+v0.5 - calibração fotométrica e operação contínua
