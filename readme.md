@@ -11,6 +11,7 @@ O sistema realiza:
 * envio periódico dos dados para a plataforma ThingSpeak;
 * sincronização temporal via NTP;
 * diagnóstico do sistema via logging serial.
+* Logging em cartão SD.
 
 ---
 
@@ -121,6 +122,8 @@ App.ino
  |
  +-- logger
  |
+ +-- sd_logger
+ |
  +-- light_sensor
 ```
 
@@ -183,6 +186,21 @@ Endereço padrão:
 ```
 TSL2591: 0x29
 ```
+## SPI
+Utilizado para um cartão SD para logging.
+
+---
+
+## 🔌 Pinos
+
+| Sinal | ESP8266 |
+|------|--------|
+| MOSI | D7 |
+| MISO | D6 |
+| SCK  | D5 |
+| CS   | D0 |
+
+---
 
 ---
 
@@ -213,6 +231,9 @@ App
 |
 ├── logger.cpp
 ├── logger.h
+|
+├── sd_logger.cpp
+├── sd_logger.h
 |
 ├── config.h
 └── parameters.h
@@ -379,6 +400,11 @@ RSSI      : -55 dBm
 
 Heap      : 42120 bytes
 ```
+---
+
+# 📝 sd_logger.cpp / sd_logger.h
+
+Efetua log das mesmas informações em cartão SD
 
 ---
 
