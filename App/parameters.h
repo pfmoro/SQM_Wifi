@@ -15,4 +15,7 @@ constexpr unsigned long THINGSPEAK_INTERVAL = 600000;
 constexpr uint8_t I2C_SDA = D2;
 constexpr uint8_t I2C_SCL = D1;
 
+// ===== SD =====
+#define SD_CS D0
+
 #endif

@@ -143,11 +143,11 @@ if (r.full == 0 &&
             r.full,
             r.ir);
 
-    r.mpsas =
-        calculateMPSASFromRaw(
-            r.full,
-            r.ir);
-
+    //r.mpsas =
+    //    calculateMPSASFromRaw(
+    //        r.full,
+    //        r.ir);
+    r.mpsas =calculateMPSAS(r.lux);
     r.valid = true;
 
     return true;

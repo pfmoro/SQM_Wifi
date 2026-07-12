@@ -11,6 +11,7 @@
 #include "web.h"
 #include "wifi.h"
 #include "logger.h"
+#include "sd_logger.h"
 
 static PhotometerReading currentReading;
 
@@ -20,7 +21,7 @@ unsigned long tEnvio = 0;
 
 void setup() {
   // put your setup code here, to run once:
-  initLogger();
+  
   Serial.println("Iniciando SQM Web");
   initWiFi();
   // I2C
@@ -32,7 +33,7 @@ void setup() {
 
   initWeb();
 
-
+  initLogger();
 }
 
 void loop() {
@@ -51,9 +52,13 @@ unsigned long now = millis();
   if (now - tEnvio > THINGSPEAK_INTERVAL) {
     tEnvio = now;
     if (currentReading.valid)
-        {
+        {       
+
+    logPhotometerReading(currentReading);
+
     sendToThingSpeak(currentReading);
         }
+    logDiagnosticsToSD();
   }
   
 handleWeb();
