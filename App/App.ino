@@ -21,7 +21,8 @@ unsigned long tEnvio = 0;
 
 void setup() {
   // put your setup code here, to run once:
-  
+  initLogger();
+
   Serial.println("Iniciando SQM Web");
   initWiFi();
   // I2C
@@ -33,7 +34,7 @@ void setup() {
 
   initWeb();
 
-  initLogger();
+  initSDLogger();
 }
 
 void loop() {
