@@ -129,14 +129,19 @@ static void handleRoot()
         200,
         "text/html",
 
+        F(
         "<html>"
         "<head><title>SQM WiFi</title></head>"
         "<body>"
         "<h2>SQM WiFi</h2>"
         "<p>Servidor em funcionamento.</p>"
-        "<a href=\"/data\">JSON</a>"
+        "<a href=\"/data\">JSON</a><br><br>"
+        "<form action=\"/reset\" method=\"POST\">"
+        "<input type=\"submit\" value=\"Reiniciar ESP8266\">"
+        "</form>"
         "</body>"
-        "</html>");
+        "</html>"
+    ));
 }
 
 void initWeb()
@@ -145,10 +150,23 @@ void initWeb()
 
     server.on("/data", handleData);
 
+    server.on("/reset", HTTP_POST, handleReset);
     server.begin();
 }
 
 void handleWeb()
 {
     server.handleClient();
+}
+
+void handleReset()
+{
+    server.send(
+        200,
+        "text/html",
+        "<html><body>Reiniciando...</body></html>");
+
+    delay(500);
+
+    ESP.restart();
 }

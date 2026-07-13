@@ -9,6 +9,8 @@ void handleWeb();
 
 void setWebReading(const PhotometerReading& reading);
 
+void handleReset();
+
 const char* gainToString(
     tsl2591Gain_t gain);
 

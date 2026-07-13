@@ -14,6 +14,7 @@
 #include "sd_logger.h"
 
 static PhotometerReading currentReading;
+static uint8_t invalidReadings = 0;
 
 // ===== TIMERS =====
 unsigned long tSensores = 0;
@@ -54,13 +55,32 @@ unsigned long now = millis();
     tEnvio = now;
     if (currentReading.valid)
         {       
-
+    invalidReadings = 0;
     logPhotometerReading(currentReading);
 
     sendToThingSpeak(currentReading);
         }
+    else
+{
+    invalidReadings++;
+
+    logWarning("Leitura invalida.");
+}
     logDiagnosticsToSD();
   }
+if (invalidReadings >= 3)
+{
+    logError("Reiniciando fotometro por leituras invalidas.");
+    delay(1000);
+    recoverPhotometer();
+    
+
+    if (invalidReadings >= 4){
+      logError("Reiniciando ESP por leituras invalidas.");
+      delay(1000);
+      ESP.restart();
+    }
+}
   
 handleWeb();
 }

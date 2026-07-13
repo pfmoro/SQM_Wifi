@@ -34,4 +34,5 @@ PhotometerMode getPhotometerMode();
 
 bool photometerIsNightMode();
 
+bool recoverPhotometer();
 #endif

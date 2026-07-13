@@ -1,3 +1,3 @@
 #include "globals.h"
 
-int fieldMap[THINGSPEAK_FIELDS] = {0, 0};
+int fieldMap[THINGSPEAK_FIELDS] = {0, 4};

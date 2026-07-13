@@ -23,6 +23,17 @@ static tsl2591IntegrationTime_t currentIntegration =
 static PhotometerMode currentMode =
     PhotometerMode::Day;
 
+bool recoverPhotometer()
+{
+    tsl.begin();
+
+    tsl.setGain(currentGain);
+
+    tsl.setTiming(currentIntegration);
+
+    return true;
+}
+
 static bool isExposureTooLow(const PhotometerReading& r)
 {
     return r.full < LOWER_LIMIT;
