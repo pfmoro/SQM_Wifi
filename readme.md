@@ -411,7 +411,7 @@ Efetua log das mesmas informações em cartão SD
 # ⚙️ Configuração
 
 ## config.h
- Este arquivo não é fornecido no projeto, por conter informação sensível, deve ser criado pelo próprio usuário no modelo:
+ Este arquivo não é fornecido no projeto, por conter informação sensível, deve ser criado pelo próprio usuário no modelo, um arquivo, config_example_alterar.h é fornecido contendo o modelo:
 
 ```
 #ifndef CONFIG_H
