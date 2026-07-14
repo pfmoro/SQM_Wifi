@@ -411,6 +411,22 @@ Efetua log das mesmas informações em cartão SD
 # ⚙️ Configuração
 
 ## config.h
+ Este arquivo não é fornecido no projeto, por conter informação sensível, deve ser criado pelo próprio usuário no modelo:
+
+```
+#ifndef CONFIG_H
+#define CONFIG_H
+
+
+#define WIFI_SSID "Sua_Rede"
+#define WIFI_PASS "Sua_Senha"
+
+// ===== THINGSPEAK =====
+#define TS_API_KEY "Sua_Chave do ThingSpeak"
+#define TS_SERVER "api.thingspeak.com"
+
+#endif
+```
 
 Contém:
 
