@@ -453,13 +453,11 @@ A comunicação é realizada via Serial assíncrona (115200 baud) utilizando men
   {"A": 21.85, "B": 0.98}
 
 * **Resposta de Sucesso (NodeMCU → Python):**
-    ```json
-{"status": "success", "A": 21.8500, "B": 0.9800}
+    ```json {"status": "success", "A": 21.8500, "B": 0.9800}
 
 
 * **Resposta de Erro (NodeMCU → Python):**
-  ```json
-{"status": "error", "message": "JSON invalido"}
+  ```json {"status": "error", "message": "JSON invalido"}
 
 
 Funcionamento do Script Python (tools/calibrate_sensor.py)
