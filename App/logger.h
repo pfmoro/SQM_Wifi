@@ -13,4 +13,5 @@ void logError(const String& msg);
 
 void logReading(const PhotometerReading& reading);
 
+void logReadingJson(const PhotometerReading& r);
 #endif
