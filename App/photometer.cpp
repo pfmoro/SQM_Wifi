@@ -39,10 +39,12 @@ static bool isExposureTooLow(const PhotometerReading& r)
     return r.full < LOWER_LIMIT;
 }
 
-static bool increaseExposure()
-{
-    if (currentIntegration <
+static bool increaseExposure(
+   tsl2591Gain_t maxGain = TSL2591_GAIN_MAX,
+    tsl2591IntegrationTime_t maxIntegration =
         TSL2591_INTEGRATIONTIME_600MS)
+{
+    if (currentIntegration < maxIntegration)
     {
         currentIntegration =
             (tsl2591IntegrationTime_t)
@@ -53,8 +55,7 @@ static bool increaseExposure()
         return true;
     }
 
-    if (currentGain <
-        TSL2591_GAIN_MAX)
+    if (currentGain < maxGain)
     {
         currentGain =
             (tsl2591Gain_t)
@@ -212,6 +213,40 @@ void acquireDayReading(PhotometerReading& reading)
     }
 }
 
+void acquireTwilightReading(PhotometerReading& reading)
+{
+    uint8_t attempts = 0;
+
+    while (attempts < MAX_ADJUSTMENTS)
+    {
+        if (isExposureTooLow(reading))
+        {
+            if (!increaseExposure(
+                    TSL2591_GAIN_HIGH,
+                    TSL2591_INTEGRATIONTIME_400MS))
+                break;
+        }
+
+        else if (isExposureTooHigh(reading))
+        {
+            if (!decreaseExposure())
+                break;
+        }
+
+        else
+        {
+            break;
+        }
+
+        delay(getIntegrationDelay());
+
+        if (!readRaw(reading))
+            break;
+
+        attempts++;
+    }
+}
+
 void acquireNightReading(PhotometerReading& reading)
 {
     uint8_t attempts = 0;
@@ -249,14 +284,15 @@ void acquireNightReading(PhotometerReading& reading)
 
 static void updatePhotometerMode(const PhotometerReading& reading)
 {
-    constexpr uint8_t DAY_START_HOUR = 7;
-    constexpr uint8_t NIGHT_START_HOUR = 19;
-    (void)reading;   // Reservado para uso futuro (luminosidade/histerese)
+    (void)reading;
+
+    constexpr uint8_t DAY_START        = 7;
+    constexpr uint8_t TWILIGHT_START   = 18;
+    constexpr uint8_t NIGHT_START      = 20;
+    constexpr uint8_t NIGHT_END        = 5;
 
     time_t now = time(nullptr);
 
-    // Se o relógio ainda não sincronizou via NTP,
-    // assume modo diurno como configuração segura.
     if (now < 100000)
     {
         currentMode = PhotometerMode::Day;
@@ -267,9 +303,14 @@ static void updatePhotometerMode(const PhotometerReading& reading)
 
     uint8_t hour = timeinfo->tm_hour;
 
-    if (hour >= NIGHT_START_HOUR || hour < DAY_START_HOUR)
+    if (hour >= NIGHT_START || hour < NIGHT_END)
     {
         currentMode = PhotometerMode::Night;
+    }
+    else if ((hour >= TWILIGHT_START && hour < NIGHT_START) ||
+             (hour >= NIGHT_END && hour < DAY_START))
+    {
+        currentMode = PhotometerMode::Twilight;
     }
     else
     {
@@ -300,6 +341,10 @@ PhotometerReading readPhotometer()
             acquireDayReading(reading);
             break;
 
+        case PhotometerMode::Twilight:
+            acquireTwilightReading(reading);
+            break;
+        
         case PhotometerMode::Night:
             acquireNightReading(reading);
             break;

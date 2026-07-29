@@ -62,7 +62,7 @@ O TSL2591 possui:
 * ganho configurável;
 * tempo de integração configurável.
 
-O projeto utiliza dois comportamentos distintos:
+O projeto utiliza Três comportamentos distintos:
 
 ## Modo diurno
 
@@ -76,6 +76,28 @@ Objetivo:
 
 * evitar estouro da leitura;
 * manter resposta rápida.
+---
+## Modo crepúsculo(Twilight)
+
+Durante os períodos de transição entre dia e noite (amanhecer e entardecer):
+
+utiliza uma estratégia intermediária entre os modos diurno e noturno;
+permite aumento moderado de:
+tempo de integração;
+ganho;
+limita a exposição máxima para evitar integrações muito longas enquanto a luminosidade ainda varia rapidamente.
+
+Caso ocorra saturação:
+
+reduz ganho;
+reduz integração.
+
+Objetivos:
+
+acompanhar as rápidas variações de luminosidade típicas do nascer e do pôr do sol;
+evitar oscilações excessivas entre configurações de exposição;
+reduzir a probabilidade de leituras inválidas durante a transição entre os modos diurno e noturno;
+fornecer medições mais estáveis até que seja possível operar em modo noturno completo.
 
 ---
 
@@ -102,6 +124,7 @@ Objetivo:
 * obter maior estabilidade para cálculo de MPSAS.
 
 ---
+
 
 # 🧠 Arquitetura do sistema
 

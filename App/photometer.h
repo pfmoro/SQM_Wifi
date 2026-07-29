@@ -23,6 +23,7 @@ struct PhotometerReading
 enum class PhotometerMode
 {
     Day,
+    Twilight,
     Night
 };
 
