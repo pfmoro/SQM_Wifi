@@ -489,3 +489,15 @@ v0.3 - controle automático Day/Night
 v0.4 - integração Web + ThingSpeak + NTP
 
 v0.5 - calibração fotométrica e operação contínua
+
+---
+
+# Referências:
+
+Os seguintes projetos serviram como referência para a criação deste sensor:
+
+https://github.com/gshau/SQM_TSL2591/tree/master
+
+https://gitlab.citic.udc.es/lia2-publico/g4s/-/wikis/home
+
+https://stargazerslounge.com/topic/366438-diy-sky-quality-meter/
