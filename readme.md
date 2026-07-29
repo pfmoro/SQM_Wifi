@@ -446,10 +446,8 @@ Contém:
 # 🚀 Próximos passos
 
 * calibração utilizando SQM comercial;
-* melhoria do algoritmo de exposição noturna;
-* armazenamento histórico;
-* OTA;
-* dashboard web;
+* melhoria do algoritmo de exposição noturna - criação de um modo Crepúsculo para o anoitecer/amanhecer;
+* Integração via serial com estação controlada via Raspberry Pi
 * comparação com bases astronômicas públicas;
 * estudo de deriva térmica do sensor.
 
