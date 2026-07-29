@@ -15,4 +15,6 @@ float calculateMPSASFromRaw(uint32_t broadband, uint32_t ir);
 float getCalibrationA();
 float getCalibrationB();
 void setCalibration(float newA, float newB);
+void checkSerialCalibration();
+
 #endif

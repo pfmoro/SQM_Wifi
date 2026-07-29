@@ -80,3 +80,71 @@ void logReading(const PhotometerReading& r)
     Serial.println(F(" bytes"));
     Serial.println(F("--------------------------------"));
 }
+
+void logReadingJson(const PhotometerReading& r)
+{
+    Serial.print(F("{"));
+
+    // Timestamp
+    Serial.print(F("\"timestamp\":\""));
+    Serial.print(formatTimestamp(r.timestamp));
+    Serial.print(F("\","));
+
+    // Lux
+    Serial.print(F("\"lux\":"));
+    if (isnan(r.lux)) Serial.print(F("null"));
+    else Serial.print(r.lux, 4);
+    Serial.print(F(","));
+
+    // MPSAS
+    Serial.print(F("\"mpsas\":"));
+    if (isnan(r.mpsas)) Serial.print(F("null"));
+    else Serial.print(r.mpsas, 2);
+    Serial.print(F(","));
+
+    // Leituras dos canais
+    Serial.print(F("\"full\":"));
+    Serial.print(r.full);
+    Serial.print(F(","));
+
+    Serial.print(F("\"ir\":"));
+    Serial.print(r.ir);
+    Serial.print(F(","));
+
+    // Configurações do Sensor
+    Serial.print(F("\"gain\":\""));
+    Serial.print(gainToString(r.gain));
+    Serial.print(F("\","));
+
+    Serial.print(F("\"integration\":\""));
+    Serial.print(integrationToString(r.integration));
+    Serial.print(F("\","));
+
+    // Estado da medição
+    Serial.print(F("\"valid\":"));
+    Serial.print(r.valid ? F("true") : F("false"));
+    Serial.print(F(","));
+
+    // Wi-Fi
+    Serial.print(F("\"wifi\":{"));
+    if (WiFi.status() == WL_CONNECTED)
+    {
+        Serial.print(F("\"connected\":true,"));
+        Serial.print(F("\"rssi_dbm\":"));
+        Serial.print(WiFi.RSSI());
+        Serial.print(F(",\"ip\":\""));
+        Serial.print(getIPAddress());
+        Serial.print(F("\""));
+    }
+    else
+    {
+        Serial.print(F("\"connected\":false"));
+    }
+    Serial.print(F("},"));
+
+    // Sistema
+    Serial.print(F("\"free_heap\":"));
+    Serial.print(ESP.getFreeHeap());
+
+    Serial.println(F("}"));
+}

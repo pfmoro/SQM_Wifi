@@ -441,6 +441,36 @@ Contém:
 * intervalos de leitura;
 * parâmetros operacionais.
 
+### Calibração de Parâmetros via Comunicação Serial (JSON)
+
+Para ajustar os coeficientes da equação de calibração do MPSAS ($A$ e $B$) sem a necessidade de recompilar e regravar o firmware na NodeMCU, o sistema disponibiliza um endpoint de escuta na interface Serial.
+
+#### Protocolo de Comunicação
+A comunicação é realizada via Serial assíncrona (115200 baud) utilizando mensagens codificadas em formato **JSON**, delimitadas por uma quebra de linha (`\n`).
+
+* **Formato do Envio (Python → NodeMCU):**
+  ```json
+  {"A": 21.85, "B": 0.98}
+
+* **Resposta de Sucesso (NodeMCU → Python):**
+    ```json
+{"status": "success", "A": 21.8500, "B": 0.9800}
+
+
+* **Resposta de Erro (NodeMCU → Python):**
+  ```json
+{"status": "error", "message": "JSON invalido"}
+
+
+Funcionamento do Script Python (tools/calibrate_sensor.py)
+Conexão: Abre a porta Serial configurada (ex: COM4 ou /dev/ttyUSB0) a 115200 baud.
+
+Estabilização: Aguarda 2 segundos após a abertura da porta para acomodar o reset automático do ESP8266 acionado pelas linhas DTR/RTS.
+
+Serialização e Envio: Converte o dicionário Python contendo os parâmetros A e B em uma string JSON e a envia com o caractere de terminação \n.
+
+Validação: Aguarda a confirmação de recebimento processada pelo parser ArduinoJson na NodeMCU e exibe o retorno no terminal.
+
 ---
 
 # 🚀 Próximos passos
@@ -488,6 +518,7 @@ v0.4 - integração Web + ThingSpeak + NTP
 
 v0.5 - calibração fotométrica e operação contínua
 
+v0.6 - comandos via Serial
 ---
 
 # Referências:

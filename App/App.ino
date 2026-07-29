@@ -41,13 +41,13 @@ void setup() {
 void loop() {
   // put your main code here, to run repeatedly:
 unsigned long now = millis();
-
+checkSerialCalibration(); // Procura por mensagens com parametros de calibração
  if (now - tSensores > SENSOR_INTERVAL) {
   tSensores = now;
   currentReading = readPhotometer();
   setWebReading(currentReading);
   logReading(currentReading);
-
+  // logReadingJson(currentReading);  //Para uso via Serial
  }
 
 
