@@ -499,8 +499,6 @@ Validação: Aguarda a confirmação de recebimento processada pelo parser Ardui
 # 🚀 Próximos passos
 
 * calibração utilizando SQM comercial;
-* melhoria do algoritmo de exposição noturna - criação de um modo Crepúsculo para o anoitecer/amanhecer;
-* Integração via serial com estação controlada via Raspberry Pi
 * comparação com bases astronômicas públicas;
 * estudo de deriva térmica do sensor.
 
