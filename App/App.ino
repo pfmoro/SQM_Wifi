@@ -25,15 +25,15 @@ void setup() {
   initLogger();
 
   Serial.println("Iniciando SQM Web");
-  //initWiFi();
+  initWiFi();
   // I2C
   Wire.begin(I2C_SDA, I2C_SCL);
 
-  //initTime();
+  initTime();
 
   initPhotometer();
 
-  //initWeb();
+  initWeb();
 
   //initSDLogger();
 }
@@ -45,7 +45,7 @@ checkSerialCalibration(); // Procura por mensagens com parametros de calibraçã
  if (now - tSensores > SENSOR_INTERVAL) {
   tSensores = now;
   currentReading = readPhotometer();
-  //setWebReading(currentReading);
+  setWebReading(currentReading);
   //logReading(currentReading);
   logReadingJson(currentReading);  //Para uso via Serial
  }
@@ -58,7 +58,7 @@ checkSerialCalibration(); // Procura por mensagens com parametros de calibraçã
     invalidReadings = 0;
     //logPhotometerReading(currentReading);
 
-    //sendToThingSpeak(currentReading);
+    sendToThingSpeak(currentReading);
         }
     else
 {
