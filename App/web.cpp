@@ -2,9 +2,9 @@
 #include "time_utils.h"
 #include "photometer.h"
 
-#include <ESP8266WebServer.h>
+#include <WebServer.h>
 
-ESP8266WebServer server(80);
+WebServer server(80);
 
 static PhotometerReading currentReading;
 

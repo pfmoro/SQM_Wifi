@@ -1,5 +1,5 @@
 #include "logger.h"
-#include <ESP8266WiFi.h>
+#include <WiFi.h>
 #include "time_utils.h"
 #include "web.h"
 #include "wifi.h"

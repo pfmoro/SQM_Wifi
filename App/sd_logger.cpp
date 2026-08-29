@@ -1,4 +1,4 @@
-#include <ESP8266WiFi.h>
+#include <WiFi.h>
 #include "time_utils.h"
 #include "web.h"
 #include "wifi.h"
@@ -8,7 +8,9 @@
 #include "sd_logger.h"
 
 bool initSDLogger(){
-// SD
+  // Inicializa o barramento SPI explicitamente com os pinos definidos
+  SPI.begin(SPI_SCK, SPI_MISO, SPI_MOSI, SD_CS);
+// Inicializa o SD
   if (!SD.begin(SD_CS)) {
     Serial.println("Erro no SD!");
     return false;

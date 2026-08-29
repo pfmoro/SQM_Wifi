@@ -1,5 +1,5 @@
 #include <Wire.h>
-#include <ESP8266WiFi.h>
+#include <WiFi.h>
 #include "time_utils.h"
 
 #include "config.h"
@@ -15,6 +15,7 @@
 
 static PhotometerReading currentReading;
 static uint8_t invalidReadings = 0;
+
 
 // ===== TIMERS =====
 unsigned long tSensores = 0;
