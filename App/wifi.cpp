@@ -8,6 +8,19 @@ void initWiFi()
 {
     WiFi.mode(WIFI_STA);
 
+    // Configuração de IP estático (se definido/habilitado)
+    #if defined(USE_STATIC_IP) && USE_STATIC_IP
+        IPAddress local_ip(LOCAL_IP);
+        IPAddress gateway(GATEWAY_IP);
+        IPAddress subnet(SUBNET_MASK);
+        IPAddress dns(DNS_IP);
+        
+        // Aplica o IP estático antes de iniciar a conexão
+        if (!WiFi.config(local_ip, gateway, subnet, dns)) {
+            Serial.println(F("Falha ao configurar o IP estático!"));
+        }
+    #endif
+
     WiFi.begin(
         WIFI_SSID,
         WIFI_PASS);

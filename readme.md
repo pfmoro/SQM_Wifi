@@ -435,7 +435,8 @@ Efetua log das mesmas informações em cartão SD
 
 ## config.h
  Este arquivo não é fornecido no projeto, por conter informação sensível, deve ser criado pelo próprio usuário no modelo, um arquivo, config_example_alterar.h é fornecido contendo o modelo:
-
+USE_STATIC_IP deve ser alterado para false, caso queira usar DCHP Dinâmico, recomendamos deixar "true" e configurar de acordo com sua própria rede se desejar que o sensor seja encontrado na rede
+por outro dispositivo (para obter os dados por exemplo) e false caso não seja necessário
 ```
 #ifndef CONFIG_H
 #define CONFIG_H
@@ -443,6 +444,12 @@ Efetua log das mesmas informações em cartão SD
 
 #define WIFI_SSID "Sua_Rede"
 #define WIFI_PASS "Sua_Senha"
+
+#define USE_STATIC_IP true // Mude para false se quiser usar DHCP dinâmico
+#define LOCAL_IP     IPAddress(192, 168, 15, 50)
+#define GATEWAY_IP   IPAddress(192, 168, 15, 1)
+#define SUBNET_MASK  IPAddress(255, 255, 255, 0)
+#define DNS_IP       IPAddress(8, 8, 8, 8) // Opcional
 
 // ===== THINGSPEAK =====
 #define TS_API_KEY "Sua_Chave do ThingSpeak"
@@ -540,6 +547,7 @@ v0.4 - integração Web + ThingSpeak + NTP
 v0.5 - calibração fotométrica e operação contínua
 
 v0.6 - comandos via Serial
+
 ---
 
 # Referências:
